@@ -6,7 +6,6 @@ version.workspace = true
 readme.workspace = true
 authors.workspace = true
 keywords.workspace = true
-homepage.workspace = true
 repository.workspace = true
 description = "Slint UI 组件无头契约测试（backend-testing，不依赖显示环境）"
 

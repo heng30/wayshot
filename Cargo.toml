@@ -28,7 +28,6 @@ keywords = [
   "video editor",
   "push stream",
 ]
-homepage = "https://github.com/Heng30/wayshot"
 repository = "https://github.com/Heng30/wayshot"
 description = "It's a screen recorder, video editor, share screen tool and push stream tool."
 
