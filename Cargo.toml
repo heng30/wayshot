@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 default-members = ["wayshot"]
-exclude = ["lib/lfm-vl-candle", "patches/slint-dynamic-z"]
+exclude = []
 members = [
   "wayshot",
   "cli",
@@ -344,7 +344,8 @@ ort = { version = "2.0.0-rc.12", default-features = false, features = [
   "std",
   "cuda",
   "tls-rustls",
-  "download-binaries",
+  "load-dynamic",
+  # "download-binaries",
 ] }
 burn-store = { version = "0.22", default-features = false, features = [
   "std",
