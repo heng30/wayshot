@@ -367,6 +367,18 @@ component ItemsHeader inherits HorizontalLayout {
 
                 IconBtn {
                     is-show-tip: true;
+                    tip: Logic.tr("Export");
+                    icon: Icons.export-light;
+                    icon-size: Theme.icon-size * 0.8;
+                    hover-color: Store.setting-preference.is-dark ? Theme.secondary-background.darker(50%) : Theme.secondary-background.darker(5%);
+
+                    clicked => {
+                        Logic.video-editor-global-filter-progress-bar-export();
+                    }
+                }
+
+                IconBtn {
+                    is-show-tip: true;
                     tip: Logic.tr("remove all");
                     icon: Icons.delete-all-light;
                     icon-size: Theme.icon-size * 0.9;

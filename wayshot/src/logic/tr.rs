@@ -1309,6 +1309,8 @@ fn cn() -> &'static HashMap<&'static str, &'static str> {
             ("Spotting", "检测"),
             ("Task Mode", "任务模式"),
             ("Text copied", "文本已复制"),
+            ("Chapters copied", "章节已复制"),
+            ("No chapters to export", "没有可导出的章节"),
             ("Text: pure text only; Spotting: text with bounding box positions", "文本：仅纯文本；检测：带边界框位置的文本"),
             ("clear", "清除"),
             ("copy json", "复制JSON"),

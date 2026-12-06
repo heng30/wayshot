@@ -1,12 +1,16 @@
 use crate::{
     db::ProgressBarGlobalFilterConfigData,
-    global_store,
-    logic::video_editor::{
-        command::refresh_preview, filters::global::save_global_filter_config,
-        project::PROJECT_STATE,
+    global_logic, global_store,
+    logic::{
+        tr::tr,
+        video_editor::{
+            command::refresh_preview, filters::global::save_global_filter_config,
+            project::PROJECT_STATE,
+        },
     },
     logic_cb, logic_cb_pure,
     slint_generatedAppWindow::{AppWindow, ProgressBarItem as UIProgressBarItem},
+    toast_success, toast_warn,
 };
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use std::sync::Arc;
@@ -27,6 +31,7 @@ macro_rules! store_video_editor_global_filter_progress_bar_items {
 
 pub fn init(ui: &AppWindow) {
     logic_cb!(video_editor_global_filter_progress_bar_add_item, ui);
+    logic_cb!(video_editor_global_filter_progress_bar_export, ui);
     logic_cb!(
         video_editor_global_filter_progress_bar_remove_item,
         ui,
@@ -123,6 +128,30 @@ pub fn sync_segments_to_project_state(ui: &AppWindow) {
 fn video_editor_global_filter_progress_bar_add_item(ui: &AppWindow) {
     store_video_editor_global_filter_progress_bar_items!(ui).push(UIProgressBarItem::default());
     sync_segments_to_project_state(ui);
+}
+
+fn video_editor_global_filter_progress_bar_export(ui: &AppWindow) {
+    let config = global_store!(ui).get_video_editor_global_filter_config();
+    let items = config.progress_bar.items;
+    if items.row_count() == 0 {
+        toast_warn!(ui, tr("No chapters to export"));
+        return;
+    }
+
+    // Bilibili chapter list: `MM:SS title` (or `HH:MM:SS`), one per line.
+    let lines: Vec<String> = items
+        .iter()
+        .map(|item| {
+            format!(
+                "{} {}",
+                cutil::time::seconds_to_media_timestamp(item.timeline_offset as f64 / 1000.0),
+                item.text
+            )
+        })
+        .collect();
+
+    global_logic!(ui).invoke_copy_to_clipboard(lines.join("\n").into());
+    toast_success!(ui, tr("Chapters copied"));
 }
 
 fn video_editor_global_filter_progress_bar_remove_item(ui: &AppWindow, index: i32) {
