@@ -27,6 +27,7 @@ use video_editor::{
     preview::{PreviewConfig, PreviewRenderer},
     tracks::segment::Segment,
     tracks::subtitle_track::extract_subtitles,
+    tracks::video_frame_cache::render_svg_to_rgba,
     tracks::{manager::Manager, track::Track, unified_mixer::UnifiedMixerConfig},
 };
 use video_utils::subtitle::{ms_to_srt_timestamp, parse_lrc_file};
@@ -196,23 +197,45 @@ fn load_lrc_preview(ui_weak: Weak<AppWindow>, path: PathBuf) {
 }
 
 fn load_image_preview(ui_weak: Weak<AppWindow>, path: PathBuf) {
-    tokio::task::spawn_blocking(move || match image::open(&path) {
-        Ok(img) => {
-            let rgba = img.to_rgba8();
-            let (width, height) = rgba.dimensions();
-            let raw_bytes = rgba.as_raw().clone();
+    tokio::task::spawn_blocking(move || {
+        let is_svg = path
+            .extension()
+            .is_some_and(|e| e.eq_ignore_ascii_case("svg"));
 
-            _ = ui_weak.upgrade_in_event_loop(move |ui| {
-                let buffer = SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(
-                    &raw_bytes, width, height,
-                );
-                let slint_image = slint::Image::from_rgba8(buffer);
-                global_store!(ui).set_video_editor_item_preview_image(slint_image);
-            });
-        }
-        Err(e) => {
-            toast::async_toast_warn(ui_weak, format!("{}: {}", tr("Failed to load image"), e))
-        }
+        // image crate can't decode SVG, resvg can
+        let rgba = if is_svg {
+            match render_svg_to_rgba(&path) {
+                Ok(img) => img,
+                Err(e) => {
+                    toast::async_toast_warn(
+                        ui_weak,
+                        format!("{}: {}", tr("Failed to load image"), e),
+                    );
+                    return;
+                }
+            }
+        } else {
+            match image::open(&path) {
+                Ok(img) => img.to_rgba8(),
+                Err(e) => {
+                    toast::async_toast_warn(
+                        ui_weak,
+                        format!("{}: {}", tr("Failed to load image"), e),
+                    );
+                    return;
+                }
+            }
+        };
+
+        let (width, height) = rgba.dimensions();
+        let raw_bytes = rgba.as_raw().clone();
+
+        _ = ui_weak.upgrade_in_event_loop(move |ui| {
+            let buffer =
+                SharedPixelBuffer::<slint::Rgba8Pixel>::clone_from_slice(&raw_bytes, width, height);
+            let slint_image = slint::Image::from_rgba8(buffer);
+            global_store!(ui).set_video_editor_item_preview_image(slint_image);
+        });
     });
 }
 
