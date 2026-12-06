@@ -91,6 +91,7 @@ export component CodeImageDialog inherits MovingDialog {
             spacing: Theme.spacing * 3;
 
             Rectangle {
+                vertical-stretch: 1;
                 background: Theme.secondary-background;
                 border-radius: Theme.border-radius;
                 clip: true;
@@ -191,6 +192,7 @@ export component CodeImageDialog inherits MovingDialog {
             }
 
             TxtEdit {
+                vertical-stretch: 1;
                 placeholder: Logic.tr("Enter your code here...");
                 text: root.config.code;
 

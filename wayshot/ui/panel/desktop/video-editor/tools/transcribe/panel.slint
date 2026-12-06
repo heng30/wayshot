@@ -63,7 +63,9 @@ export component TranscribeDialog inherits MovingDialog {
             }
         }
 
-        Subtitles { }
+        Subtitles {
+            vertical-stretch: 1;
+        }
 
         SimpleAudioControl {
             is-playing: Store.video-editor-transcribe-audio-player-is-playing;
