@@ -89,12 +89,31 @@ export component BreadcrumbBar inherits Rectangle {
     }
 }
 
+// Lives inside the `if` of Header so that Ctrl+F can re-focus an already open input
+component KeywordInput inherits LineInput {
+    in-out property <bool> focus-request;
+
+    focus-timer := Timer {
+        interval: 200ms;
+
+        triggered() => {
+            root.focus();
+            self.running = false;
+        }
+    }
+
+    changed focus-request => {
+        focus-timer.running = true;
+    }
+}
+
 component Header inherits Rectangle {
     in property <[VideoEditorPlaylistItem]> playlist;
     in property <bool> in-edit-mode;
     in property <bool> show-subtitle-tab;
     in-out property <int> checked-index;
     in-out property <bool> is-searching;
+    in-out property <bool> search-focus-flag;
     in-out property <string> search-keyword;
     in-out property <PlaylistViewMode> view-mode: PlaylistViewMode.Detail;
 
@@ -174,16 +193,8 @@ component Header inherits Rectangle {
         if root.is-searching: VerticalLayout {
             alignment: center;
 
-            Timer {
-                interval: 200ms;
-
-                triggered() => {
-                    keyworld-li.focus();
-                    self.running = false;
-                }
-            }
-
-            keyworld-li := LineInput {
+            keyworld-li := KeywordInput {
+                focus-request <=> root.search-focus-flag;
                 vpadding: Theme.padding / 2;
                 placeholder-text: Logic.tr("enter keyword");
                 border-color: self.has-focus ? Theme.thirdly-brand-color : Theme.is-dark ? Theme.base-border-color.brighter(20%) : Theme.base-border-color.darker(10%);
@@ -1000,6 +1011,7 @@ export component MediaListPanel inherits Rectangle {
     in property <bool> show-subtitle-tab;
     in-out property <int> checked-index;
     in-out property <bool> is-searching;
+    in-out property <bool> search-focus-flag;
     in-out property <string> search-keyword;
     in-out property <PlaylistViewMode> view-mode <=> header.view-mode;
 
@@ -1054,6 +1066,7 @@ export component MediaListPanel inherits Rectangle {
             show-subtitle-tab: root.show-subtitle-tab;
             checked-index <=> root.checked-index;
             is-searching <=> root.is-searching;
+            search-focus-flag <=> root.search-focus-flag;
             search-keyword <=> root.search-keyword;
 
             item-import => { root.item-import(); }
@@ -1080,6 +1093,7 @@ export component MediaListPanel inherits Rectangle {
 
         if playlist.length == 0: Flickable {
             interactive: false;
+
             NoMessageImg {
                 width: min(parent.width, Theme.icon-size * 15);
                 text: Logic.tr("Click to Import");
@@ -1257,6 +1271,7 @@ export component Playlist inherits Rectangle {
         show-subtitle-tab: true;
         checked-index <=> Store.video-editor-playlist-checked-index;
         is-searching <=> Store.video-editor-playlist-is-searching;
+        search-focus-flag <=> Store.video-editor-playlist-search-focus-flag;
         search-keyword <=> Store.video-editor-playlist-search-keyword;
         view-mode: Store.video-editor-ui-state.playlist-view-mode == 1 ? PlaylistViewMode.Thumbnail : PlaylistViewMode.Detail;
 

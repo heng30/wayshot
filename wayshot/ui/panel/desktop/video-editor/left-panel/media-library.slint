@@ -19,6 +19,7 @@ export component MediaLibrary inherits Rectangle {
         enable-mark: true;
         checked-index <=> Store.video-editor-media-library-checked-index;
         is-searching <=> Store.video-editor-media-library-is-searching;
+        search-focus-flag <=> Store.video-editor-media-library-search-focus-flag;
         search-keyword <=> Store.video-editor-media-library-search-keyword;
         view-mode: Store.video-editor-ui-state.library-view-mode == 1 ? PlaylistViewMode.Thumbnail : PlaylistViewMode.Detail;
 

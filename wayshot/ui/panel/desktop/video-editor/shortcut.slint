@@ -183,8 +183,10 @@ export component Shortcut inherits FocusScope {
         activated => {
             if (Store.video-editor-left-panel-selected-index == 0) {
                 Store.video-editor-playlist-is-searching = true;
+                Store.video-editor-playlist-search-focus-flag = !Store.video-editor-playlist-search-focus-flag;
             } else if (Store.video-editor-left-panel-selected-index == 1) {
                 Store.video-editor-media-library-is-searching = true;
+                Store.video-editor-media-library-search-focus-flag = !Store.video-editor-media-library-search-focus-flag;
             } else if (Store.video-editor-left-panel-selected-index == 2) {
                 Store.video-editor-online-search-image-focus-flag = !Store.video-editor-online-search-image-focus-flag;
             }
